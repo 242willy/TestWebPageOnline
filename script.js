@@ -11,7 +11,7 @@ const collections = [
   { brand: "Dior", products: [["Lady Dior", 370], ["Dior Book Tote", 340], ["Dior Saddle Bag", 295], ["30 Montaigne Bag", 285], ["Dior Bobby Bag", 260]] },
 ];
 
-const categoryLabels = ["Jewelry", "Bag", "Shades", "Clothing"];
+const categoryLabels = ["Bag", "Jewelry", "Shades"];
 
 const bagProducts = collections.flatMap(({ brand, products: brandProducts }) =>
   brandProducts.map(([name, price], index) => ({
@@ -137,6 +137,8 @@ const products = [...bagProducts, ...jewelryProducts, ...shadeProducts];
 const formatPrice = (price) => `$${price.toLocaleString("en-US")}`;
 const formatProductPrice = (product, amount = product.price) =>
   `${formatPrice(amount)}${product.estimatedPrice ? " est." : ""}`;
+const formatProductPriceDisplay = (product, amount = product.price) =>
+  `${formatPrice(amount)}${product.estimatedPrice ? ' <small>est.</small>' : ""}`;
 const bagIllustration = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 37h56l-4 49H26l-4-49Z"/><path d="M36 40v-8a14 14 0 0 1 28 0v8"/></svg>`;
 
 const productGrid = document.querySelector("#product-grid");
@@ -204,7 +206,7 @@ function renderProducts() {
     const artwork = product.image
       ? `<img class="product-image" src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
       : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
-    const productNote = product.estimatedPrice ? `Estimated price · ${product.category.toLowerCase()}` : "From the handbag edit";
+    const productNote = product.estimatedPrice ? `Estimated price · ${product.category}` : `From the ${product.category.toLowerCase()} edit`;
     return `<article class="product-card">
       <div class="product-art">
         ${artwork}
@@ -212,8 +214,8 @@ function renderProducts() {
       </div>
       <div class="product-info">
         <p class="product-brand">${product.brand}</p>
-        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPrice(product)}</span></div>
-        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG +</button></div>
+        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPriceDisplay(product)}</span></div>
+        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG</button></div>
       </div>
     </article>`;
   }).join("");
@@ -304,6 +306,20 @@ typeFilterContainer.addEventListener("click", (event) => {
 searchInput.addEventListener("input", renderProducts);
 sortSelect.addEventListener("change", renderProducts);
 
+document.querySelector("#header-search").addEventListener("click", () => {
+  document.querySelector("#collection").scrollIntoView({ behavior: "smooth" });
+  searchInput.focus({ preventScroll: true });
+});
+
+document.addEventListener("click", (event) => {
+  const categoryLink = event.target.closest("[data-shop-category]");
+  if (!categoryLink) return;
+  activeCategory = categoryLink.dataset.shopCategory;
+  activeBrand = "All";
+  renderFilters();
+  renderProducts();
+});
+
 document.querySelector("#reset-filters").addEventListener("click", () => {
   activeBrand = "All";
   activeCategory = "All";
@@ -313,7 +329,7 @@ document.querySelector("#reset-filters").addEventListener("click", () => {
   renderProducts();
 });
 
-productGrid.addEventListener("click", (event) => {
+document.addEventListener("click", (event) => {
   const addButton = event.target.closest("[data-add]");
   if (addButton) {
     const product = products.find((item) => item.id === addButton.dataset.add);
@@ -329,7 +345,8 @@ productGrid.addEventListener("click", (event) => {
     const isSaved = favoriteButton.getAttribute("aria-pressed") !== "true";
     favoriteButton.setAttribute("aria-pressed", String(isSaved));
     favoriteButton.textContent = isSaved ? "♥" : "♡";
-    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style"} ${isSaved ? "from" : "to"} your wishlist`);
+    const name = products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style";
+    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${name} ${isSaved ? "from" : "to"} your wishlist`);
     showToast(isSaved ? "Saved to your wishlist." : "Removed from your wishlist.");
   }
 });
@@ -395,6 +412,96 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && drawer.classList.contains("is-open")) closeBag();
 });
 
+function renderFeatured() {
+  const featuredStrip = document.querySelector("#featured-strip");
+  if (!featuredStrip) return;
+  const picks = [
+    ...bagProducts.slice(0, 3),
+    ...jewelryProducts.slice(0, 3),
+    ...shadeProducts.slice(0, 4),
+  ];
+  featuredStrip.innerHTML = picks.map((product) => {
+    const artwork = product.image
+      ? `<img src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
+      : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
+    return `<article class="featured-card">
+      <div class="feature-art">${artwork}</div>
+      <div class="featured-info">
+        <p class="featured-brand">${product.brand}</p>
+        <h3 class="featured-name">${product.name}</h3>
+        <p class="featured-price">${formatProductPriceDisplay(product)}</p>
+        <button class="featured-cta add-button" type="button" data-add="${product.id}">SHOP NOW</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
 renderFilters();
 renderProducts();
+renderFeatured();
 updateBag();
+
+function setupClerkAuth() {
+  const signInButton = document.querySelector("#sign-in-button");
+  const userButtonMount = document.querySelector("#user-button");
+  if (!signInButton || !userButtonMount) return;
+
+  const showConfigMessage = () => {
+    showToast("Sign-in unavailable. Set a valid Clerk publishable key in index.html.");
+  };
+
+  const renderAuthState = (clerk) => {
+    if (clerk.user) {
+      signInButton.hidden = true;
+      userButtonMount.innerHTML = "";
+      clerk.mountUserButton(userButtonMount);
+    } else {
+      signInButton.hidden = false;
+      userButtonMount.innerHTML = "";
+    }
+  };
+
+  const initialize = async () => {
+    const clerk = window.Clerk;
+    if (!clerk) {
+      signInButton.onclick = showConfigMessage;
+      return;
+    }
+
+    try {
+      await clerk.load();
+      renderAuthState(clerk);
+      signInButton.onclick = () => clerk.openSignIn();
+      clerk.addListener(({ user }) => {
+        if (user) {
+          signInButton.hidden = true;
+          if (!userButtonMount.hasChildNodes()) clerk.mountUserButton(userButtonMount);
+        } else {
+          signInButton.hidden = false;
+          userButtonMount.innerHTML = "";
+        }
+      });
+    } catch (error) {
+      console.error("Clerk failed to initialize.", error);
+      signInButton.hidden = false;
+      signInButton.onclick = showConfigMessage;
+    }
+  };
+
+  signInButton.onclick = () => {
+    if (window.Clerk) {
+      initialize();
+      return;
+    }
+    showToast("Sign-in is loading. If this persists, set your Clerk publishable key in index.html.");
+  };
+
+  if (window.Clerk) {
+    initialize();
+    return;
+  }
+
+  window.addEventListener("load", initialize);
+}
+
+setupClerkAuth();
