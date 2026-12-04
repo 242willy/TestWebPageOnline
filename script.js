@@ -11,19 +11,54 @@ const collections = [
   { brand: "Dior", products: [["Lady Dior", 370], ["Dior Book Tote", 340], ["Dior Saddle Bag", 295], ["30 Montaigne Bag", 285], ["Dior Bobby Bag", 260]] },
 ];
 
-const categoryLabels = ["Jewelry", "Bag", "Shades", "Clothing"];
+const categoryLabels = ["Bag", "Jewelry", "Shades"];
 
-const bagProducts = collections.flatMap(({ brand, products: brandProducts }) =>
-  brandProducts.map(([name, price], index) => ({
-    id: `${brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${index + 1}`,
-    brand,
+const heroSlides = [...document.querySelectorAll(".hero-art-image")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let activeHeroSlide = 0;
+
+if (heroSlides.length > 1) {
+  window.setInterval(() => {
+    if (document.hidden || reducedMotion.matches) return;
+
+    heroSlides[activeHeroSlide].classList.remove("is-active");
+    activeHeroSlide = (activeHeroSlide + 1) % heroSlides.length;
+    heroSlides[activeHeroSlide].classList.add("is-active");
+  }, 6000);
+}
+
+const bottegaBagGroups = [
+  { name: "Woven Clutch 01", files: ["PHOTO-2026-11-11-11-44-19.jpg", "PHOTO-2026-11-11-11-44-20.jpg", "PHOTO-2026-11-11-11-44-20_1.jpg", "PHOTO-2026-11-11-11-44-20_5.jpg"] },
+  { name: "Woven Clutch 02", files: ["PHOTO-2026-11-11-11-44-20_2.jpg", "PHOTO-2026-11-11-11-44-20_3.jpg", "PHOTO-2026-11-11-11-44-20_4.jpg", "PHOTO-2026-11-11-11-44-20_10.jpg"] },
+  { name: "Woven Clutch 03", files: ["PHOTO-2026-11-11-11-44-20_6.jpg", "PHOTO-2026-11-11-11-44-20_7.jpg", "PHOTO-2026-11-11-11-44-20_8.jpg", "PHOTO-2026-11-11-11-44-20_9.jpg"] },
+  { name: "Woven Mini Bag 01", files: ["PHOTO-2026-11-11-11-44-21.jpg", "PHOTO-2026-11-11-11-44-21_1.jpg", "PHOTO-2026-11-11-11-44-21_2.jpg", "PHOTO-2026-11-11-11-44-21_3.jpg"] },
+  { name: "Woven Shoulder Bag 01", files: ["PHOTO-2026-11-11-11-44-21_4.jpg"] },
+  { name: "Woven Mini Bag 02", files: ["PHOTO-2026-11-11-11-44-21_5.jpg", "PHOTO-2026-11-11-11-44-21_6.jpg", "PHOTO-2026-11-11-11-44-21_7.jpg", "PHOTO-2026-11-11-11-44-21_8.jpg"] },
+  { name: "Woven Mini Bag 03", files: ["PHOTO-2026-11-11-11-44-21_9.jpg", "PHOTO-2026-11-11-11-44-21_10.jpg", "PHOTO-2026-11-11-11-44-21_11.jpg", "PHOTO-2026-11-11-11-44-21_12.jpg"] },
+  { name: "Woven Mini Bag 04", files: ["PHOTO-2026-11-11-11-44-21_13.jpg", "PHOTO-2026-11-11-11-44-21_14.jpg", "PHOTO-2026-11-11-11-44-21_15.jpg", "PHOTO-2026-11-11-11-44-21_16.jpg"] },
+  { name: "Woven Mini Bag 05", files: ["PHOTO-2026-11-11-11-44-21_17.jpg", "PHOTO-2026-11-11-11-44-21_18.jpg", "PHOTO-2026-11-11-11-44-21_19.jpg", "PHOTO-2026-11-11-11-44-21_20.jpg", "PHOTO-2026-11-11-11-44-21_21.jpg"] },
+];
+
+const bagPriceReferences = collections.flatMap(({ products }) => products.map(([, price]) => price));
+const averageBagPrice = Math.round(
+  bagPriceReferences.reduce((total, price) => total + price, 0) / bagPriceReferences.length / 10,
+) * 10;
+
+const bottegaBagProducts = bottegaBagGroups.map(({ name, files }, index) => {
+  const images = files.map((file) => `image/Bags/bottega/${file}`);
+  return {
+    id: `bag-bottega-${index + 1}`,
+    brand: "Bottega Veneta",
     name,
-    price,
+    price: averageBagPrice,
     category: "Bag",
-    image: null,
-    estimatedPrice: false,
-  })),
-);
+    image: images[0],
+    images,
+    estimatedPrice: true,
+  };
+});
+
+const bagProducts = bottegaBagProducts;
 
 const shadeBrandFiles = [
   { brand: "Bottega Veneta", prefix: "botteca", files: Array.from({ length: 4 }, (_, index) => index + 1) },
@@ -31,7 +66,7 @@ const shadeBrandFiles = [
   { brand: "Bvlgari", prefix: "bvlgari", files: Array.from({ length: 21 }, (_, index) => index + 1).filter((number) => number !== 15) },
   { brand: "Cartier", prefix: "cartier", files: Array.from({ length: 7 }, (_, index) => index + 1) },
   { brand: "Chanel", prefix: "chanel", files: Array.from({ length: 31 }, (_, index) => index + 1) },
-  { brand: "Dior", prefix: "dior", files: Array.from({ length: 12 }, (_, index) => index + 1) },
+  { brand: "Dior", prefix: "dior", files: Array.from({ length: 14 }, (_, index) => index + 1) },
   { brand: "Gucci", prefix: "gucci", files: Array.from({ length: 8 }, (_, index) => index + 1) },
   { brand: "Loewe", prefix: "loewe", files: Array.from({ length: 4 }, (_, index) => index + 1) },
   { brand: "Prada", prefix: "prada", files: Array.from({ length: 10 }, (_, index) => index + 1) },
@@ -77,11 +112,31 @@ const unknownJewelryFiles = [
   "f5c98b47-f763-465c-8f4b-10e8b9fa701e.JPG",
   "fde2755b-d826-42f3-9492-34110cbb76fb.JPG",
   "fdffc01c-3541-4aae-b759-f3a876c67f7d.JPG",
-];
-
-const unknownShadeFiles = [
-  "2d22d39a-cf4a-4e1e-8054-c389bb983711.JPG",
-  "bf5318eb-a825-4fb4-81a7-e9d076843c9d.JPG",
+  "PHOTO-2026-11-11-12-32-51.jpg",
+  "PHOTO-2026-11-11-12-32-51_1.jpg",
+  "PHOTO-2026-11-11-12-32-51_2.jpg",
+  "PHOTO-2026-11-11-12-32-52.jpg",
+  "PHOTO-2026-11-11-12-32-52_1.jpg",
+  "PHOTO-2026-11-11-12-32-52_2.jpg",
+  "PHOTO-2026-11-11-12-32-52_3.jpg",
+  "PHOTO-2026-11-11-12-32-52_4.jpg",
+  "PHOTO-2026-11-11-12-32-53.jpg",
+  "PHOTO-2026-11-11-12-32-53_1.jpg",
+  "PHOTO-2026-11-11-12-32-53_2.jpg",
+  "PHOTO-2026-11-11-12-32-53_3.jpg",
+  "PHOTO-2026-11-11-12-33-57.jpg",
+  "PHOTO-2026-11-11-12-33-58.jpg",
+  "PHOTO-2026-11-11-12-33-58_1.jpg",
+  "PHOTO-2026-11-11-12-33-58_2.jpg",
+  "PHOTO-2026-11-11-12-33-58_3.jpg",
+  "PHOTO-2026-11-11-12-33-58_4.jpg",
+  "PHOTO-2026-11-11-12-33-58_5.jpg",
+  "PHOTO-2026-11-11-12-33-58_6.jpg",
+  "PHOTO-2026-11-11-12-33-58_7.jpg",
+  "PHOTO-2026-11-11-12-33-58_8.jpg",
+  "PHOTO-2026-11-11-12-33-58_9.jpg",
+  "PHOTO-2026-11-11-12-33-58_10.jpg",
+  "PHOTO-2026-11-11-12-33-58_11.jpg",
 ];
 
 function estimateAccessoryPrice(brand) {
@@ -122,21 +177,15 @@ const shadeProducts = shadeBrandFiles.flatMap(({ brand, prefix, files }) =>
     image: `image/Shades/${prefix}/${prefix}${number}.JPG`,
     estimatedPrice: true,
   })),
-).concat(unknownShadeFiles.map((filename, index) => ({
-  id: `shades-unidentified-${index + 1}`,
-  brand: "Unidentified",
-  name: `Designer Sunglasses ${String(index + 1).padStart(2, "0")}`,
-  price: estimateAccessoryPrice("Unidentified"),
-  category: "Shades",
-  image: `image/unknown/${filename}`,
-  estimatedPrice: true,
-})));
+);
 
 const products = [...bagProducts, ...jewelryProducts, ...shadeProducts];
 
 const formatPrice = (price) => `$${price.toLocaleString("en-US")}`;
 const formatProductPrice = (product, amount = product.price) =>
   `${formatPrice(amount)}${product.estimatedPrice ? " est." : ""}`;
+const formatProductPriceDisplay = (product, amount = product.price) =>
+  `${formatPrice(amount)}${product.estimatedPrice ? ' <small>est.</small>' : ""}`;
 const bagIllustration = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 37h56l-4 49H26l-4-49Z"/><path d="M36 40v-8a14 14 0 0 1 28 0v8"/></svg>`;
 
 const productGrid = document.querySelector("#product-grid");
@@ -201,19 +250,28 @@ function renderProducts() {
   emptyState.hidden = visible.length > 0;
   productGrid.hidden = visible.length === 0;
   productGrid.innerHTML = visible.map((product) => {
+    const galleryImages = product.images ?? [];
     const artwork = product.image
-      ? `<img class="product-image" src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
+      ? `<img class="product-image"${galleryImages.length > 1 ? ` data-gallery-images="${galleryImages.join("|")}" data-gallery-index="0"` : ""} src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
       : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
-    const productNote = product.estimatedPrice ? `Estimated price · ${product.category.toLowerCase()}` : "From the handbag edit";
+    const galleryControls = galleryImages.length > 1
+      ? `<div class="product-gallery-controls">
+          <button type="button" data-gallery-step="-1" aria-label="Previous photo of ${product.name}">‹</button>
+          <span class="product-gallery-count" aria-live="polite">1 / ${galleryImages.length}</span>
+          <button type="button" data-gallery-step="1" aria-label="Next photo of ${product.name}">›</button>
+        </div>`
+      : "";
+    const productNote = product.estimatedPrice ? `Estimated price · ${product.category}` : `From the ${product.category.toLowerCase()} edit`;
     return `<article class="product-card">
       <div class="product-art">
         ${artwork}
         <button class="product-heart" type="button" data-favorite="${product.id}" aria-label="Save ${product.name} to your wishlist" aria-pressed="false">♡</button>
+        ${galleryControls}
       </div>
       <div class="product-info">
         <p class="product-brand">${product.brand}</p>
-        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPrice(product)}</span></div>
-        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG +</button></div>
+        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPriceDisplay(product)}</span></div>
+        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG</button></div>
       </div>
     </article>`;
   }).join("");
@@ -304,6 +362,20 @@ typeFilterContainer.addEventListener("click", (event) => {
 searchInput.addEventListener("input", renderProducts);
 sortSelect.addEventListener("change", renderProducts);
 
+document.querySelector("#header-search").addEventListener("click", () => {
+  document.querySelector("#collection").scrollIntoView({ behavior: "smooth" });
+  searchInput.focus({ preventScroll: true });
+});
+
+document.addEventListener("click", (event) => {
+  const categoryLink = event.target.closest("[data-shop-category]");
+  if (!categoryLink) return;
+  activeCategory = categoryLink.dataset.shopCategory;
+  activeBrand = "All";
+  renderFilters();
+  renderProducts();
+});
+
 document.querySelector("#reset-filters").addEventListener("click", () => {
   activeBrand = "All";
   activeCategory = "All";
@@ -313,7 +385,20 @@ document.querySelector("#reset-filters").addEventListener("click", () => {
   renderProducts();
 });
 
-productGrid.addEventListener("click", (event) => {
+document.addEventListener("click", (event) => {
+  const galleryButton = event.target.closest("[data-gallery-step]");
+  if (galleryButton) {
+    const productArt = galleryButton.closest(".product-art");
+    const image = productArt.querySelector(".product-image");
+    const images = image.dataset.galleryImages.split("|");
+    const currentIndex = Number(image.dataset.galleryIndex);
+    const nextIndex = (currentIndex + Number(galleryButton.dataset.galleryStep) + images.length) % images.length;
+    image.dataset.galleryIndex = nextIndex;
+    image.src = images[nextIndex];
+    productArt.querySelector(".product-gallery-count").textContent = `${nextIndex + 1} / ${images.length}`;
+    return;
+  }
+
   const addButton = event.target.closest("[data-add]");
   if (addButton) {
     const product = products.find((item) => item.id === addButton.dataset.add);
@@ -329,7 +414,8 @@ productGrid.addEventListener("click", (event) => {
     const isSaved = favoriteButton.getAttribute("aria-pressed") !== "true";
     favoriteButton.setAttribute("aria-pressed", String(isSaved));
     favoriteButton.textContent = isSaved ? "♥" : "♡";
-    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style"} ${isSaved ? "from" : "to"} your wishlist`);
+    const name = products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style";
+    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${name} ${isSaved ? "from" : "to"} your wishlist`);
     showToast(isSaved ? "Saved to your wishlist." : "Removed from your wishlist.");
   }
 });
@@ -395,6 +481,96 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && drawer.classList.contains("is-open")) closeBag();
 });
 
+function renderFeatured() {
+  const featuredStrip = document.querySelector("#featured-strip");
+  if (!featuredStrip) return;
+  const picks = [
+    ...bottegaBagProducts.slice(0, 3),
+    ...jewelryProducts.slice(0, 3),
+    ...shadeProducts.slice(0, 4),
+  ];
+  featuredStrip.innerHTML = picks.map((product) => {
+    const artwork = product.image
+      ? `<img src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
+      : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
+    return `<article class="featured-card">
+      <div class="feature-art">${artwork}</div>
+      <div class="featured-info">
+        <p class="featured-brand">${product.brand}</p>
+        <h3 class="featured-name">${product.name}</h3>
+        <p class="featured-price">${formatProductPriceDisplay(product)}</p>
+        <button class="featured-cta add-button" type="button" data-add="${product.id}">SHOP NOW</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
 renderFilters();
 renderProducts();
+renderFeatured();
 updateBag();
+
+function setupClerkAuth() {
+  const signInButton = document.querySelector("#sign-in-button");
+  const userButtonMount = document.querySelector("#user-button");
+  if (!signInButton || !userButtonMount) return;
+
+  const showConfigMessage = () => {
+    showToast("Sign-in unavailable. Set a valid Clerk publishable key in index.html.");
+  };
+
+  const renderAuthState = (clerk) => {
+    if (clerk.user) {
+      signInButton.hidden = true;
+      userButtonMount.innerHTML = "";
+      clerk.mountUserButton(userButtonMount);
+    } else {
+      signInButton.hidden = false;
+      userButtonMount.innerHTML = "";
+    }
+  };
+
+  const initialize = async () => {
+    const clerk = window.Clerk;
+    if (!clerk) {
+      signInButton.onclick = showConfigMessage;
+      return;
+    }
+
+    try {
+      await clerk.load();
+      renderAuthState(clerk);
+      signInButton.onclick = () => clerk.openSignIn();
+      clerk.addListener(({ user }) => {
+        if (user) {
+          signInButton.hidden = true;
+          if (!userButtonMount.hasChildNodes()) clerk.mountUserButton(userButtonMount);
+        } else {
+          signInButton.hidden = false;
+          userButtonMount.innerHTML = "";
+        }
+      });
+    } catch (error) {
+      console.error("Clerk failed to initialize.", error);
+      signInButton.hidden = false;
+      signInButton.onclick = showConfigMessage;
+    }
+  };
+
+  signInButton.onclick = () => {
+    if (window.Clerk) {
+      initialize();
+      return;
+    }
+    showToast("Sign-in is loading. If this persists, set your Clerk publishable key in index.html.");
+  };
+
+  if (window.Clerk) {
+    initialize();
+    return;
+  }
+
+  window.addEventListener("load", initialize);
+}
+
+setupClerkAuth();
