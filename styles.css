@@ -60,7 +60,7 @@ button { color: inherit; }
   background: rgba(255,255,255,.98);
   backdrop-filter: blur(6px);
 }
-.logo { justify-self: start; width: 165px; }
+.logo { justify-self: start; width: 190px; }
 .logo img { display: block; width: 100%; height: auto; }
 .main-nav { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2.2vw, 34px); }
 .main-nav a, .header-search, .bag-trigger {
@@ -238,8 +238,8 @@ button { color: inherit; }
 
 .site-footer { padding: 0 5%; color: #fff; background: #0b0b0b; }
 .footer-top { min-height: 110px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff2e; }
-.footer-wordmark { color: #fff; font-size: 18px; font-weight: 800; letter-spacing: .1em; }
-.footer-wordmark span { margin-left: 4px; color: var(--accent); }
+.footer-logo { display: block; width: 220px; padding: 6px 8px; background: #fff; }
+.footer-logo img { display: block; width: 100%; height: auto; }
 .footer-top > p { margin: 0; color: #d0d0d0; font-size: 11px; line-height: 1.7; }
 .back-to-top { color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .footer-bottom { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #bdbdbd; font-size: 9px; letter-spacing: .08em; }
