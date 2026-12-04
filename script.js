@@ -11,19 +11,27 @@ const collections = [
   { brand: "Dior", products: [["Lady Dior", 370], ["Dior Book Tote", 340], ["Dior Saddle Bag", 295], ["30 Montaigne Bag", 285], ["Dior Bobby Bag", 260]] },
 ];
 
-const categoryLabels = ["Jewelry", "Bag", "Shades", "Clothing"];
+const categoryLabels = ["Bag", "Jewelry", "Shades", "Clothing"];
 
-const bagProducts = collections.flatMap(({ brand, products: brandProducts }) =>
-  brandProducts.map(([name, price], index) => ({
-    id: `${brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${index + 1}`,
-    brand,
-    name,
-    price,
-    category: "Bag",
-    image: null,
-    estimatedPrice: false,
-  })),
-);
+const bagImageFiles = [
+  "PHOTO-2026-11-11-11-44-19.jpg",
+  ...Array.from({ length: 11 }, (_, index) =>
+    `PHOTO-2026-11-11-11-44-20${index ? `_${index}` : ""}.jpg`,
+  ),
+  ...Array.from({ length: 22 }, (_, index) =>
+    `PHOTO-2026-11-11-11-44-21${index ? `_${index}` : ""}.jpg`,
+  ),
+];
+
+const bagProducts = bagImageFiles.map((filename, index) => ({
+  id: `bags-bottega-${index + 1}`,
+  brand: "Bottega Veneta",
+  name: `Bottega Veneta Bag ${String(index + 1).padStart(2, "0")}`,
+  price: estimateAccessoryPrice("Bottega Veneta"),
+  category: "Bag",
+  image: `image/Bags/${filename}`,
+  estimatedPrice: true,
+}));
 
 const shadeBrandFiles = [
   { brand: "Bottega Veneta", prefix: "botteca", files: Array.from({ length: 4 }, (_, index) => index + 1) },
@@ -77,11 +85,27 @@ const unknownJewelryFiles = [
   "f5c98b47-f763-465c-8f4b-10e8b9fa701e.JPG",
   "fde2755b-d826-42f3-9492-34110cbb76fb.JPG",
   "fdffc01c-3541-4aae-b759-f3a876c67f7d.JPG",
+  ...[
+    ["12-32-51", 2],
+    ["12-32-52", 4],
+    ["12-32-53", 3],
+    ["12-33-57", 0],
+    ["12-33-58", 11],
+  ].flatMap(([time, lastIndex]) =>
+    Array.from({ length: lastIndex + 1 }, (_, index) =>
+      `PHOTO-2026-11-11-${time}${index ? `_${index}` : ""}.jpg`,
+    ),
+  ),
 ];
 
 const unknownShadeFiles = [
   "2d22d39a-cf4a-4e1e-8054-c389bb983711.JPG",
   "bf5318eb-a825-4fb4-81a7-e9d076843c9d.JPG",
+];
+
+const clothingFiles = [
+  "PHOTO-2026-11-11-09-39-06.jpg",
+  "PHOTO-2026-11-11-09-41-54.jpg",
 ];
 
 function estimateAccessoryPrice(brand) {
@@ -132,11 +156,23 @@ const shadeProducts = shadeBrandFiles.flatMap(({ brand, prefix, files }) =>
   estimatedPrice: true,
 })));
 
-const products = [...bagProducts, ...jewelryProducts, ...shadeProducts];
+const clothingProducts = clothingFiles.map((filename, index) => ({
+  id: `clothing-look-${index + 1}`,
+  brand: "AlluringLuxury Edit",
+  name: `Clothing Look ${String(index + 1).padStart(2, "0")}`,
+  price: 180,
+  category: "Clothing",
+  image: `image/Clothing/${filename}`,
+  estimatedPrice: true,
+}));
+
+const products = [...bagProducts, ...jewelryProducts, ...shadeProducts, ...clothingProducts];
 
 const formatPrice = (price) => `$${price.toLocaleString("en-US")}`;
 const formatProductPrice = (product, amount = product.price) =>
   `${formatPrice(amount)}${product.estimatedPrice ? " est." : ""}`;
+const formatProductPriceDisplay = (product, amount = product.price) =>
+  `${formatPrice(amount)}${product.estimatedPrice ? ' <small>est.</small>' : ""}`;
 const bagIllustration = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 37h56l-4 49H26l-4-49Z"/><path d="M36 40v-8a14 14 0 0 1 28 0v8"/></svg>`;
 
 const productGrid = document.querySelector("#product-grid");
@@ -204,7 +240,7 @@ function renderProducts() {
     const artwork = product.image
       ? `<img class="product-image" src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
       : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
-    const productNote = product.estimatedPrice ? `Estimated price · ${product.category.toLowerCase()}` : "From the handbag edit";
+    const productNote = product.estimatedPrice ? `Estimated price · ${product.category}` : `From the ${product.category.toLowerCase()} edit`;
     return `<article class="product-card">
       <div class="product-art">
         ${artwork}
@@ -212,8 +248,8 @@ function renderProducts() {
       </div>
       <div class="product-info">
         <p class="product-brand">${product.brand}</p>
-        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPrice(product)}</span></div>
-        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG +</button></div>
+        <div class="product-name-row"><h3 class="product-name">${product.name}</h3><span class="product-price">${formatProductPriceDisplay(product)}</span></div>
+        <div class="product-meta"><span class="product-note">${productNote}</span><button class="add-button" type="button" data-add="${product.id}">ADD TO BAG</button></div>
       </div>
     </article>`;
   }).join("");
@@ -304,6 +340,20 @@ typeFilterContainer.addEventListener("click", (event) => {
 searchInput.addEventListener("input", renderProducts);
 sortSelect.addEventListener("change", renderProducts);
 
+document.querySelector("#header-search").addEventListener("click", () => {
+  document.querySelector("#collection").scrollIntoView({ behavior: "smooth" });
+  searchInput.focus({ preventScroll: true });
+});
+
+document.addEventListener("click", (event) => {
+  const categoryLink = event.target.closest("[data-shop-category]");
+  if (!categoryLink) return;
+  activeCategory = categoryLink.dataset.shopCategory;
+  activeBrand = "All";
+  renderFilters();
+  renderProducts();
+});
+
 document.querySelector("#reset-filters").addEventListener("click", () => {
   activeBrand = "All";
   activeCategory = "All";
@@ -313,7 +363,7 @@ document.querySelector("#reset-filters").addEventListener("click", () => {
   renderProducts();
 });
 
-productGrid.addEventListener("click", (event) => {
+document.addEventListener("click", (event) => {
   const addButton = event.target.closest("[data-add]");
   if (addButton) {
     const product = products.find((item) => item.id === addButton.dataset.add);
@@ -329,7 +379,8 @@ productGrid.addEventListener("click", (event) => {
     const isSaved = favoriteButton.getAttribute("aria-pressed") !== "true";
     favoriteButton.setAttribute("aria-pressed", String(isSaved));
     favoriteButton.textContent = isSaved ? "♥" : "♡";
-    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style"} ${isSaved ? "from" : "to"} your wishlist`);
+    const name = products.find((item) => item.id === favoriteButton.dataset.favorite)?.name ?? "style";
+    favoriteButton.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${name} ${isSaved ? "from" : "to"} your wishlist`);
     showToast(isSaved ? "Saved to your wishlist." : "Removed from your wishlist.");
   }
 });
@@ -395,6 +446,97 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && drawer.classList.contains("is-open")) closeBag();
 });
 
+function renderFeatured() {
+  const featuredStrip = document.querySelector("#featured-strip");
+  if (!featuredStrip) return;
+  const picks = [
+    ...bagProducts.slice(0, 3),
+    ...jewelryProducts.slice(0, 3),
+    ...shadeProducts.slice(0, 4),
+    ...clothingProducts,
+  ];
+  featuredStrip.innerHTML = picks.map((product) => {
+    const artwork = product.image
+      ? `<img src="${product.image}" alt="${product.brand} ${product.name}" loading="lazy">`
+      : `<div class="product-image-placeholder" aria-hidden="true">${bagIllustration}</div>`;
+    return `<article class="featured-card">
+      <div class="feature-art">${artwork}</div>
+      <div class="featured-info">
+        <p class="featured-brand">${product.brand}</p>
+        <h3 class="featured-name">${product.name}</h3>
+        <p class="featured-price">${formatProductPriceDisplay(product)}</p>
+        <button class="featured-cta add-button" type="button" data-add="${product.id}">SHOP NOW</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
 renderFilters();
 renderProducts();
+renderFeatured();
 updateBag();
+
+function setupClerkAuth() {
+  const signInButton = document.querySelector("#sign-in-button");
+  const userButtonMount = document.querySelector("#user-button");
+  if (!signInButton || !userButtonMount) return;
+
+  const showConfigMessage = () => {
+    showToast("Sign-in unavailable. Set a valid Clerk publishable key in index.html.");
+  };
+
+  const renderAuthState = (clerk) => {
+    if (clerk.user) {
+      signInButton.hidden = true;
+      userButtonMount.innerHTML = "";
+      clerk.mountUserButton(userButtonMount);
+    } else {
+      signInButton.hidden = false;
+      userButtonMount.innerHTML = "";
+    }
+  };
+
+  const initialize = async () => {
+    const clerk = window.Clerk;
+    if (!clerk) {
+      signInButton.onclick = showConfigMessage;
+      return;
+    }
+
+    try {
+      await clerk.load();
+      renderAuthState(clerk);
+      signInButton.onclick = () => clerk.openSignIn();
+      clerk.addListener(({ user }) => {
+        if (user) {
+          signInButton.hidden = true;
+          if (!userButtonMount.hasChildNodes()) clerk.mountUserButton(userButtonMount);
+        } else {
+          signInButton.hidden = false;
+          userButtonMount.innerHTML = "";
+        }
+      });
+    } catch (error) {
+      console.error("Clerk failed to initialize.", error);
+      signInButton.hidden = false;
+      signInButton.onclick = showConfigMessage;
+    }
+  };
+
+  signInButton.onclick = () => {
+    if (window.Clerk) {
+      initialize();
+      return;
+    }
+    showToast("Sign-in is loading. If this persists, set your Clerk publishable key in index.html.");
+  };
+
+  if (window.Clerk) {
+    initialize();
+    return;
+  }
+
+  window.addEventListener("load", initialize);
+}
+
+setupClerkAuth();
